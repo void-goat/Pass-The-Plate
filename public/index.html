@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodBridge | Bridging Surplus Food to Zero Hunger</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { DEFAULT: '#16A34A', dark: '#15803D', light: '#22C55E' },
+                        secondary: { DEFAULT: '#F59E0B', dark: '#D97706', light: '#FBBF24' },
+                        accent: '#10B981',
+                        charcoal: '#1F2937'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Poppins', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+        }
+        .dark .glass-card {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #16A34A 0%, #10B981 50%, #F59E0B 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-white text-charcoal font-sans antialiased dark:bg-charcoal dark:text-gray-100 transition-colors duration-300">
+
+    <!-- AUTHENTICATION MODAL -->
+    <div id="authModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="glass-card bg-white dark:bg-charcoal p-8 rounded-3xl max-w-md w-full relative">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-white">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div id="loginBox">
+                <h3 class="text-2xl font-bold font-heading mb-1">Login to FoodBridge</h3>
+                <p class="text-xs text-gray-500 mb-6">Enter your credentials to manage donations.</p>
+                <form onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Email Address</label>
+                        <input id="loginEmail" required type="email" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-primary">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Password</label>
+                        <input id="loginPassword" required type="password" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-primary">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-primary text-white font-bold shadow-lg shadow-primary/30 hover:bg-primary-dark transition-all">Login</button>
+                </form>
+                <p class="text-xs text-center text-gray-500 mt-4">Don't have an account? <button onclick="toggleAuthView('register')" class="text-primary font-bold">Register</button></p>
+            </div>
+
+            <div id="registerBox" class="hidden">
+                <h3 class="text-2xl font-bold font-heading mb-1">Create Account</h3>
+                <p class="text-xs text-gray-500 mb-6">Join as a Donor or Receiver Volunteer.</p>
+                <form onsubmit="handleRegister(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Full Name</label>
+                        <input id="regName" required type="text" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-primary">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Email</label>
+                        <input id="regEmail" required type="email" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-primary">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Phone Number (SMS Notifications)</label>
+                        <input id="regPhone" required type="tel" placeholder="+91..." class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-primary">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Password</label>
+                        <input id="regPassword" required type="password" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-primary">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Role</label>
+                        <select id="regRole" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-primary">
+                            <option value="donor">Food Donor</option>
+                            <option value="receiver">NGO / Receiver Volunteer</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-primary text-white font-bold shadow-lg shadow-primary/30 hover:bg-primary-dark transition-all">Sign Up</button>
+                </form>
+                <p class="text-xs text-center text-gray-500 mt-4">Already registered? <button onclick="toggleAuthView('login')" class="text-primary font-bold">Login</button></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-card border-b border-gray-100 dark:border-gray-800 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 font-heading font-extrabold text-2xl">
+                <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/30">
+                    <i class="fa-solid fa-bridge-water text-lg"></i>
+                </div>
+                Food<span class="text-primary">Bridge</span>
+            </a>
+            
+            <div class="hidden lg:flex items-center gap-7 font-medium text-sm">
+                <a href="#about" class="hover:text-primary transition-colors">About</a>
+                <a href="#how-it-works" class="hover:text-primary transition-colors">How It Works</a>
+                <a href="#calculator" class="hover:text-primary transition-colors">Eco Calculator</a>
+                <a href="#donate" class="hover:text-primary transition-colors">Donate Food</a>
+                <a href="#live-track" class="hover:text-primary transition-colors">Live Radar</a>
+                <a href="#impact" class="hover:text-primary transition-colors">Impact</a>
+                <a href="#leaderboard" class="hover:text-primary transition-colors">Leaderboard</a>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button onclick="toggleDarkMode()" class="w-10 h-10 rounded-xl glass-card flex items-center justify-center hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-moon dark:hidden"></i>
+                    <i class="fa-solid fa-sun hidden dark:block text-amber-400"></i>
+                </button>
+                <div id="navUserArea">
+                    <button onclick="openAuthModal()" class="px-5 py-2.5 rounded-xl bg-primary text-white font-semibold shadow-lg shadow-primary/30 hover:bg-primary-dark transition-all">
+                        Login / Register
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="relative min-h-screen flex items-center justify-center pt-24 pb-16 overflow-hidden bg-gradient-to-b from-primary/5 via-white to-white dark:from-charcoal dark:via-charcoal dark:to-charcoal px-4 sm:px-6 lg:px-8">
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/20 rounded-full blur-[140px] pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+            <div class="lg:col-span-7 text-center lg:text-left">
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary font-medium text-sm mb-6">
+                    <i class="fa-solid fa-shield-heart"></i> FSSAI Compliant • Zero Hunger Platform
+                </span>
+                <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight font-heading leading-tight mb-6">
+                    Bridging Surplus Food to <span class="gradient-text">Zero Waste.</span>
+                </h1>
+                <p class="text-lg sm:text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto lg:mx-0">
+                    FoodBridge instantly connects wedding caterers, banquet halls, and restaurants with verified NGOs, night shelters, and community volunteers across India.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                    <a href="#donate" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-primary text-white font-semibold shadow-lg shadow-primary/30 hover:bg-primary-dark transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-utensils"></i> Donate Surplus Food
+                    </a>
+                    <a href="#calculator" class="w-full sm:w-auto px-8 py-4 rounded-xl glass-card font-semibold hover:bg-gray-50 dark:hover:bg-gray-800 transition-all flex items-center justify-center gap-2">
+                        Calculate Eco Impact <i class="fa-solid fa-calculator"></i>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-12 pt-8 border-t border-gray-100 dark:border-gray-800 text-center lg:text-left">
+                    <div>
+                        <h4 id="statMeals" class="text-2xl sm:text-3xl font-extrabold text-primary font-heading">0</h4>
+                        <p class="text-xs text-gray-500 mt-1 font-medium">🍛 Meals Saved</p>
+                    </div>
+                    <div>
+                        <h4 id="statNGOs" class="text-2xl sm:text-3xl font-extrabold text-secondary font-heading">0</h4>
+                        <p class="text-xs text-gray-500 mt-1 font-medium">🏠 NGOs Connected</p>
+                    </div>
+                    <div>
+                        <h4 id="statVolunteers" class="text-2xl sm:text-3xl font-extrabold text-accent font-heading">0</h4>
+                        <p class="text-xs text-gray-500 mt-1 font-medium">👥 Volunteers</p>
+                    </div>
+                    <div>
+                        <h4 id="statCities" class="text-2xl sm:text-3xl font-extrabold text-primary font-heading">0</h4>
+                        <p class="text-xs text-gray-500 mt-1 font-medium">🌍 Cities Covered</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Stream Feed -->
+            <div class="lg:col-span-5 relative">
+                <div class="glass-card p-8 rounded-3xl relative overflow-hidden space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-bold font-heading">Live Community Radar 🇮🇳</h3>
+                        <span class="w-3 h-3 rounded-full bg-green-500 animate-ping"></span>
+                    </div>
+                    <div id="liveRadarFeed" class="space-y-4 max-h-[350px] overflow-y-auto">
+                        <div class="p-4 rounded-2xl bg-white/50 dark:bg-charcoal/50 border border-gray-100 dark:border-gray-800 text-center text-sm text-gray-500">
+                            Loading live broadcasts...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ECO CALCULATOR -->
+    <section id="calculator" class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-charcoal/50">
+        <div class="max-w-4xl mx-auto glass-card p-8 sm:p-12 rounded-3xl space-y-8">
+            <div class="text-center">
+                <span class="px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full mb-3 inline-block">Interactive Sustainability Metric</span>
+                <h2 class="text-3xl font-extrabold font-heading mb-2">Event Eco-Impact Calculator</h2>
+                <p class="text-gray-600 dark:text-gray-300 text-sm">
+                    Estimate how much carbon dioxide, water, and waste you save by redirecting your wedding or party surplus through FoodBridge.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center bg-white/60 dark:bg-charcoal/60 p-6 rounded-2xl border border-gray-100 dark:border-gray-800">
+                <div class="space-y-4">
+                    <label class="block text-sm font-semibold">Select Event Portion Count / Guests</label>
+                    <input type="range" id="calcRange" min="0" max="1000" step="10" value="0" oninput="updateCalculator(this.value)" class="w-full accent-primary cursor-pointer">
+                    <div class="flex justify-between text-xs text-gray-500 font-bold">
+                        <span>0 Portions</span>
+                        <span id="displayPortionCount" class="text-primary text-base font-extrabold">0 Portions</span>
+                        <span>1,000 Portions</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 text-center">
+                    <div class="p-4 rounded-xl bg-primary/10 text-primary">
+                        <h4 id="calcMeals" class="text-2xl font-extrabold font-heading">0</h4>
+                        <p class="text-xs font-medium mt-1">Meals Fed</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-secondary/10 text-secondary">
+                        <h4 id="calcCO2" class="text-2xl font-extrabold font-heading">0 kg</h4>
+                        <p class="text-xs font-medium mt-1">CO₂ Saved</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-accent/10 text-accent">
+                        <h4 id="calcWater" class="text-2xl font-extrabold font-heading">0 L</h4>
+                        <p class="text-xs font-medium mt-1">Water Saved</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LIVE NOTIFICATION & LANDING STATUS HUB -->
+    <section id="live-track" class="py-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto glass-card p-8 sm:p-12 rounded-3xl space-y-8">
+            <div class="text-center">
+                <span class="px-3 py-1 bg-secondary/10 text-secondary text-xs font-bold rounded-full mb-3 inline-block">Real-Time Coordination System</span>
+                <h2 class="text-3xl font-extrabold font-heading mb-2">Sender & Receiver Arrival Radar</h2>
+                <p class="text-gray-600 dark:text-gray-300 text-sm">
+                    Track volunteer dispatch, arrival milestones, and trigger dual email/SMS alerts.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center bg-white/60 dark:bg-charcoal/60 p-6 rounded-2xl border border-gray-100 dark:border-gray-800">
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-bell"></i>
+                        </div>
+                        <div>
+                            <h4 id="activeDonationTitle" class="font-bold text-base">Select Active Item</h4>
+                            <p id="activeDonationSub" class="text-xs text-gray-500">Pick an active item from the radar feed above.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <button onclick="triggerLandingAlert('sender')" class="w-full py-3 rounded-xl bg-primary text-white font-semibold shadow-md hover:bg-primary-dark transition-all text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> Notify Sender: "Food Packed & Ready"
+                    </button>
+                    <button onclick="triggerLandingAlert('receiver')" class="w-full py-3 rounded-xl bg-secondary text-white font-semibold shadow-md hover:bg-secondary-dark transition-all text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-house-chimney-user"></i> Notify Receiver: "En Route to Pick Up"
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how-it-works" class="py-24 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-charcoal/50">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-3xl sm:text-4xl font-extrabold font-heading mb-4">
+                    How <span class="gradient-text">FoodBridge</span> Works
+                </h2>
+                <p class="text-gray-600 dark:text-gray-300">
+                    A seamless 4-step pipeline designed for speed, food safety, and maximum social impact.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="glass-card p-8 rounded-3xl relative group hover:border-primary/50 transition-colors">
+                    <div class="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6 text-xl">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 font-heading">1. Donor Uploads</h3>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm">Marriage caterers or community halls list surplus food.</p>
+                </div>
+                <div class="glass-card p-8 rounded-3xl relative group hover:border-primary/50 transition-colors">
+                    <div class="w-14 h-14 rounded-2xl bg-secondary/10 text-secondary flex items-center justify-center mb-6 text-xl">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 font-heading">2. NGOs Notified</h3>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm">Local shelters receive instant Email & SMS alerts.</p>
+                </div>
+                <div class="glass-card p-8 rounded-3xl relative group hover:border-primary/50 transition-colors">
+                    <div class="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6 text-xl">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 font-heading">3. Volunteer Pickup</h3>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm">A volunteer accepts task and dispatches.</p>
+                </div>
+                <div class="glass-card p-8 rounded-3xl relative group hover:border-primary/50 transition-colors">
+                    <div class="w-14 h-14 rounded-2xl bg-accent/10 text-accent flex items-center justify-center mb-6 text-xl">
+                        <i class="fa-solid fa-face-smile"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 font-heading">4. Families Fed</h3>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm">Fresh meals are delivered seamlessly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DONATE SURPLUS FOOD SECTION -->
+    <section id="donate" class="py-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mx-auto glass-card p-8 sm:p-12 rounded-3xl">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-extrabold font-heading mb-2">Donate Surplus Food</h2>
+                <p class="text-gray-600 dark:text-gray-300 text-sm">
+                    Broadcast your event or restaurant surplus food securely to verified local NGOs and volunteers.
+                </p>
+            </div>
+
+            <form id="donationForm" onsubmit="handleDonationSubmit(event)" class="space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Food Name / Description</label>
+                        <input id="inpFoodName" required type="text" placeholder="Enter food description" class="w-full px-4 py-3 rounded-xl bg-white/50 dark:bg-charcoal/50 border border-gray-200 dark:border-gray-700 focus:outline-none focus:border-primary">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Quantity (Portions / KG)</label>
+                        <input id="inpQuantity" required type="text" placeholder="Enter quantity" class="w-full px-4 py-3 rounded-xl bg-white/50 dark:bg-charcoal/50 border border-gray-200 dark:border-gray-700 focus:outline-none focus:border-primary">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Pickup Location / City</label>
+                        <input id="inpLocation" required type="text" placeholder="Enter location or city" class="w-full px-4 py-3 rounded-xl bg-white/50 dark:bg-charcoal/50 border border-gray-200 dark:border-gray-700 focus:outline-none focus:border-primary">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Preferred Pickup Time</label>
+                        <input id="inpTime" required type="datetime-local" class="w-full px-4 py-3 rounded-xl bg-white/50 dark:bg-charcoal/50 border border-gray-200 dark:border-gray-700 focus:outline-none focus:border-primary">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold mb-2">Special Instructions / Contact Phone</label>
+                    <textarea id="inpNotes" rows="3" placeholder="Contact person name, phone number for SMS alert, gate entry details..." class="w-full px-4 py-3 rounded-xl bg-white/50 dark:bg-charcoal/50 border border-gray-200 dark:border-gray-700 focus:outline-none focus:border-primary"></textarea>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" id="fssaiCheck" required class="w-4 h-4 text-primary rounded border-gray-300 focus:ring-primary">
+                    <label for="fssaiCheck" class="text-xs text-gray-600 dark:text-gray-300">I confirm the food is prepared under hygienic conditions adhering to FSSAI food safety guidelines.</label>
+                </div>
+
+                <button type="submit" class="w-full py-4 rounded-xl bg-primary text-white font-bold shadow-lg shadow-primary/30 hover:bg-primary-dark transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-utensils"></i> Broadcast Donation Now
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- CREDITS -->
+    <section id="credits" class="py-20 px-4 bg-gray-50 dark:bg-charcoal/50">
+        <div class="max-w-3xl mx-auto glass-card p-8 rounded-3xl text-center space-y-4">
+            <h2 class="text-2xl font-bold font-heading">Project Credits</h2>
+            <p class="text-sm text-gray-600 dark:text-gray-300">Developed and Programmed by Abhinav Kumar and Love Kaushal from APS Ambala Cantt.</p>
+        </div>
+    </section>
+
+    <!-- FOOTER & SUGGESTION BOX -->
+    <footer id="contact" class="bg-gray-900 text-gray-300 pt-20 pb-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 pb-16 border-b border-gray-800">
+            <div class="space-y-4">
+                <div class="flex items-center gap-2 font-heading font-extrabold text-2xl text-white">
+                    <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white">
+                        <i class="fa-solid fa-bridge-water"></i>
+                    </div>
+                    FoodBridge
+                </div>
+                <p class="text-sm text-gray-400">Connecting surplus food from Indian weddings, restaurants, and events with those who need it most.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-4">Quick Links</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="#how-it-works" class="hover:text-primary">How It Works</a></li>
+                    <li><a href="#donate" class="hover:text-primary">Donate Food</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-4">Resources</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="#" class="hover:text-primary">FSSAI Guidelines</a></li>
+                    <li><a href="#" class="hover:text-primary">NGO Verification</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-4 font-heading">Suggestion Box</h4>
+                <p class="text-sm text-gray-400 mb-4">Send us feedback or suggestions.</p>
+                <form onsubmit="handleSuggestionSubmit(event)" class="space-y-3">
+                    <input id="sugEmail" type="email" required placeholder="Your email" class="w-full px-4 py-2 rounded-xl bg-gray-800 border border-gray-700 text-sm text-white focus:outline-none focus:border-primary">
+                    <textarea id="sugMessage" rows="2" required placeholder="Type your suggestion..." class="w-full px-4 py-2 rounded-xl bg-gray-800 border border-gray-700 text-sm text-white focus:outline-none focus:border-primary"></textarea>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark transition-colors text-sm">Submit Suggestion</button>
+                </form>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto pt-8 text-center text-xs text-gray-500">
+            &copy; 2026 FoodBridge. All rights reserved. Developed by Abhinav Kumar APS Ambala Cantt.
+        </div>
+    </footer>
+
+    <!-- LOGIC SCRIPT -->
+    <script>
+        const API_URL = "http://127.0.0.1:8000";
+        let currentUser = null;
+        let selectedDonationId = null;
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function openAuthModal() {
+            document.getElementById('authModal').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+        }
+
+        function toggleAuthView(view) {
+            if (view === 'register') {
+                document.getElementById('loginBox').classList.add('hidden');
+                document.getElementById('registerBox').classList.remove('hidden');
+            } else {
+                document.getElementById('registerBox').classList.add('hidden');
+                document.getElementById('loginBox').classList.remove('hidden');
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const payload = {
+                full_name: document.getElementById('regName').value,
+                email: document.getElementById('regEmail').value,
+                phone: document.getElementById('regPhone').value,
+                password: document.getElementById('regPassword').value,
+                role: document.getElementById('regRole').value
+            };
+            try {
+                const res = await fetch(`${API_URL}/api/auth/register`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert("Registration successful! Welcome notification sent.");
+                    toggleAuthView('login');
+                } else {
+                    alert(data.detail || "Registration failed.");
+                }
+            } catch (err) {
+                alert("Could not connect to backend server.");
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const payload = {
+                email: document.getElementById('loginEmail').value,
+                password: document.getElementById('loginPassword').value
+            };
+            try {
+                const res = await fetch(`${API_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    currentUser = data.user;
+                    document.getElementById('navUserArea').innerHTML = `
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-primary font-heading">Hi, ${currentUser.full_name}</span>
+                            <button onclick="logout()" class="text-xs text-red-500 font-semibold underline">Logout</button>
+                        </div>
+                    `;
+                    closeAuthModal();
+                    alert("Logged in successfully!");
+                } else {
+                    alert(data.detail || "Login failed.");
+                }
+            } catch (err) {
+                alert("Could not connect to server.");
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            location.reload();
+        }
+
+        async function fetchDonations() {
+            try {
+                const res = await fetch(`${API_URL}/api/donations`);
+                if (res.ok) {
+                    const donations = await res.json();
+                    const radarFeed = document.getElementById('liveRadarFeed');
+                    
+                    if (donations.length === 0) {
+                        radarFeed.innerHTML = `<div class="p-4 text-center text-sm text-gray-500">No donations broadcasted yet.</div>`;
+                        return;
+                    }
+
+                    radarFeed.innerHTML = donations.map(d => `
+                        <div onclick="selectDonation(${d.id}, '${d.food_name}', '${d.location}')" class="p-4 rounded-2xl bg-primary/10 border border-primary/20 space-y-1 cursor-pointer hover:bg-primary/20 transition-all">
+                            <div class="flex justify-between items-center text-xs text-primary font-bold">
+                                <span>DONATION #${d.id}</span>
+                                <span>${d.status}</span>
+                            </div>
+                            <p class="font-bold text-sm text-gray-800 dark:text-gray-100">${d.food_name} (${d.quantity})</p>
+                            <p class="text-xs text-gray-500"><i class="fa-solid fa-location-dot"></i> ${d.location}</p>
+                        </div>
+                    `).join('');
+
+                    document.getElementById('statMeals').innerText = donations.length * 15;
+                    document.getElementById('statNGOs').innerText = Math.ceil(donations.length / 2);
+                    document.getElementById('statVolunteers').innerText = donations.length + 2;
+                    document.getElementById('statCities').innerText = new Set(donations.map(d => d.location)).size;
+                }
+            } catch (err) {
+                console.error("Error fetching live donations:", err);
+            }
+        }
+
+        function selectDonation(id, name, location) {
+            selectedDonationId = id;
+            document.getElementById('activeDonationTitle').innerText = `Item #${id}: ${name}`;
+            document.getElementById('activeDonationSub').innerText = `Location: ${location}`;
+            alert(`Selected donation #${id} for status alerts.`);
+        }
+
+        async function handleDonationSubmit(e) {
+            e.preventDefault();
+            const payload = {
+                donor_name: currentUser ? currentUser.full_name : "Guest Donor",
+                donor_email: currentUser ? currentUser.email : "donor@example.com",
+                donor_phone: currentUser ? currentUser.phone : "",
+                food_name: document.getElementById('inpFoodName').value,
+                quantity: document.getElementById('inpQuantity').value,
+                location: document.getElementById('inpLocation').value,
+                pickup_time: document.getElementById('inpTime').value,
+                notes: document.getElementById('inpNotes').value
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/api/donations`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert(data.message + " Email and SMS alerts sent.");
+                    document.getElementById('donationForm').reset();
+                    fetchDonations();
+                }
+            } catch (err) {
+                alert("Failed to submit donation.");
+            }
+        }
+
+        async function triggerLandingAlert(role) {
+            if (!selectedDonationId) {
+                alert("Please click on an active donation item in the Live Community Radar first!");
+                return;
+            }
+            const payload = {
+                donation_id: selectedDonationId,
+                role: role,
+                receiver_email: currentUser ? currentUser.email : null,
+                receiver_phone: currentUser ? currentUser.phone : null
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/api/status-update`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert(data.message);
+                    fetchDonations();
+                }
+            } catch (err) {
+                alert("Failed to send status update notification.");
+            }
+        }
+
+        async function handleSuggestionSubmit(e) {
+            e.preventDefault();
+            const payload = {
+                email: document.getElementById('sugEmail').value,
+                message: document.getElementById('sugMessage').value
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/api/suggestions`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert(data.message);
+                    e.target.reset();
+                }
+            } catch (err) {
+                alert("Error posting suggestion.");
+            }
+        }
+
+        function updateCalculator(val) {
+            const portions = parseInt(val) || 0;
+            document.getElementById('displayPortionCount').innerText = `${portions} Portions`;
+            document.getElementById('calcMeals').innerText = portions;
+            document.getElementById('calcCO2').innerText = `${Math.round(portions * 2.5)} kg`;
+            document.getElementById('calcWater').innerText = `${(portions * 0.3).toFixed(1)}k L`;
+        }
+
+        window.onload = fetchDonations;
+    </script>
+</body>
+</html>
