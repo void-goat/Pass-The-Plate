@@ -5,7 +5,7 @@
       "use": "@vercel/python"
     },
     {
-      "src": "public/index.html",
+      "src": "public/*",
       "use": "@vercel/static"
     }
   ],
@@ -16,7 +16,7 @@
     },
     {
       "src": "/(.*)",
-      "dest": "public/index.html"
+      "dest": "public/$1"
     }
   ]
 }
