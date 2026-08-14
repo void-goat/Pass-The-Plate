@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FoodBridge | Bridging Surplus Food to Zero Hunger</title>
+    <title>PassThePlate | Bridging Surplus Food to Zero Hunger</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Poppins & Inter -->
@@ -59,7 +59,7 @@
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
             <div id="loginBox">
-                <h3 class="text-2xl font-bold font-heading mb-1">Login to FoodBridge</h3>
+                <h3 class="text-2xl font-bold font-heading mb-1">Login to PassThePlate</h3>
                 <p class="text-xs text-gray-500 mb-6">Enter your credentials to manage donations.</p>
                 <form onsubmit="handleLogin(event)" class="space-y-4">
                     <div>
@@ -114,9 +114,9 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <a href="#" class="flex items-center gap-2 font-heading font-extrabold text-2xl">
                 <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/30">
-                    <i class="fa-solid fa-bridge-water text-lg"></i>
+                    <i class="fa-solid fa-utensils text-lg"></i>
                 </div>
-                Food<span class="text-primary">Bridge</span>
+                Pass<span class="text-primary">ThePlate</span>
             </a>
             
             <div class="hidden lg:flex items-center gap-7 font-medium text-sm">
@@ -125,8 +125,7 @@
                 <a href="#calculator" class="hover:text-primary transition-colors">Eco Calculator</a>
                 <a href="#donate" class="hover:text-primary transition-colors">Donate Food</a>
                 <a href="#live-track" class="hover:text-primary transition-colors">Live Radar</a>
-                <a href="#impact" class="hover:text-primary transition-colors">Impact</a>
-                <a href="#leaderboard" class="hover:text-primary transition-colors">Leaderboard</a>
+                <a href="#credits" class="hover:text-primary transition-colors">Credits</a>
             </div>
 
             <div class="flex items-center gap-4">
@@ -155,7 +154,7 @@
                     Bridging Surplus Food to <span class="gradient-text">Zero Waste.</span>
                 </h1>
                 <p class="text-lg sm:text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto lg:mx-0">
-                    FoodBridge instantly connects wedding caterers, banquet halls, and restaurants with verified NGOs, night shelters, and community volunteers across India.
+                    PassThePlate instantly connects wedding caterers, banquet halls, and restaurants with verified NGOs, night shelters, and community volunteers across India.
                 </p>
                 <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
                     <a href="#donate" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-primary text-white font-semibold shadow-lg shadow-primary/30 hover:bg-primary-dark transition-all flex items-center justify-center gap-2">
@@ -210,7 +209,7 @@
                 <span class="px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full mb-3 inline-block">Interactive Sustainability Metric</span>
                 <h2 class="text-3xl font-extrabold font-heading mb-2">Event Eco-Impact Calculator</h2>
                 <p class="text-gray-600 dark:text-gray-300 text-sm">
-                    Estimate how much carbon dioxide, water, and waste you save by redirecting your wedding or party surplus through FoodBridge.
+                    Estimate how much carbon dioxide, water, and waste you save by redirecting your wedding or party surplus through PassThePlate.
                 </p>
             </div>
 
@@ -284,7 +283,7 @@
         <div class="max-w-7xl mx-auto">
             <div class="text-center max-w-3xl mx-auto mb-16">
                 <h2 class="text-3xl sm:text-4xl font-extrabold font-heading mb-4">
-                    How <span class="gradient-text">FoodBridge</span> Works
+                    How <span class="gradient-text">PassThePlate</span> Works
                 </h2>
                 <p class="text-gray-600 dark:text-gray-300">
                     A seamless 4-step pipeline designed for speed, food safety, and maximum social impact.
@@ -388,9 +387,9 @@
             <div class="space-y-4">
                 <div class="flex items-center gap-2 font-heading font-extrabold text-2xl text-white">
                     <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white">
-                        <i class="fa-solid fa-bridge-water"></i>
+                        <i class="fa-solid fa-utensils"></i>
                     </div>
-                    FoodBridge
+                    PassThePlate
                 </div>
                 <p class="text-sm text-gray-400">Connecting surplus food from Indian weddings, restaurants, and events with those who need it most.</p>
             </div>
@@ -419,13 +418,13 @@
             </div>
         </div>
         <div class="max-w-7xl mx-auto pt-8 text-center text-xs text-gray-500">
-            &copy; 2026 FoodBridge. All rights reserved. Developed by Abhinav Kumar APS Ambala Cantt.
+            &copy; 2026 PassThePlate. All rights reserved. Developed by Abhinav Kumar and Love Kaushal, APS Ambala Cantt.
         </div>
     </footer>
 
     <!-- LOGIC SCRIPT -->
     <script>
-        const API_URL = "http://127.0.0.1:8000";
+        // Use relative paths so Vercel can automatically route calls to the backend function
         let currentUser = null;
         let selectedDonationId = null;
 
@@ -461,7 +460,7 @@
                 role: document.getElementById('regRole').value
             };
             try {
-                const res = await fetch(`${API_URL}/api/auth/register`, {
+                const res = await fetch('/api/register', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify(payload)
@@ -485,17 +484,17 @@
                 password: document.getElementById('loginPassword').value
             };
             try {
-                const res = await fetch(`${API_URL}/api/auth/login`, {
+                const res = await fetch('/api/login', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();
                 if (res.ok) {
-                    currentUser = data.user;
+                    currentUser = data.user || data;
                     document.getElementById('navUserArea').innerHTML = `
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold text-primary font-heading">Hi, ${currentUser.full_name}</span>
+                            <span class="text-xs font-bold text-primary font-heading">Hi, ${currentUser.full_name || 'User'}</span>
                             <button onclick="logout()" class="text-xs text-red-500 font-semibold underline">Logout</button>
                         </div>
                     `;
@@ -516,12 +515,12 @@
 
         async function fetchDonations() {
             try {
-                const res = await fetch(`${API_URL}/api/donations`);
+                const res = await fetch('/api/donations');
                 if (res.ok) {
                     const donations = await res.json();
                     const radarFeed = document.getElementById('liveRadarFeed');
                     
-                    if (donations.length === 0) {
+                    if (!donations || donations.length === 0) {
                         radarFeed.innerHTML = `<div class="p-4 text-center text-sm text-gray-500">No donations broadcasted yet.</div>`;
                         return;
                     }
@@ -530,7 +529,7 @@
                         <div onclick="selectDonation(${d.id}, '${d.food_name}', '${d.location}')" class="p-4 rounded-2xl bg-primary/10 border border-primary/20 space-y-1 cursor-pointer hover:bg-primary/20 transition-all">
                             <div class="flex justify-between items-center text-xs text-primary font-bold">
                                 <span>DONATION #${d.id}</span>
-                                <span>${d.status}</span>
+                                <span>${d.status || 'Active'}</span>
                             </div>
                             <p class="font-bold text-sm text-gray-800 dark:text-gray-100">${d.food_name} (${d.quantity})</p>
                             <p class="text-xs text-gray-500"><i class="fa-solid fa-location-dot"></i> ${d.location}</p>
@@ -568,16 +567,18 @@
             };
 
             try {
-                const res = await fetch(`${API_URL}/api/donations`, {
+                const res = await fetch('/api/donations', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();
                 if (res.ok) {
-                    alert(data.message + " Email and SMS alerts sent.");
+                    alert((data.message || "Donation created successfully!") + " Email and SMS alerts sent.");
                     document.getElementById('donationForm').reset();
                     fetchDonations();
+                } else {
+                    alert(data.detail || "Failed to submit donation.");
                 }
             } catch (err) {
                 alert("Failed to submit donation.");
@@ -597,15 +598,17 @@
             };
 
             try {
-                const res = await fetch(`${API_URL}/api/status-update`, {
+                const res = await fetch('/api/status-update', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();
                 if (res.ok) {
-                    alert(data.message);
+                    alert(data.message || "Status notification sent!");
                     fetchDonations();
+                } else {
+                    alert(data.detail || "Failed to send status update notification.");
                 }
             } catch (err) {
                 alert("Failed to send status update notification.");
@@ -620,15 +623,17 @@
             };
 
             try {
-                const res = await fetch(`${API_URL}/api/suggestions`, {
+                const res = await fetch('/api/suggestions', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();
                 if (res.ok) {
-                    alert(data.message);
+                    alert(data.message || "Suggestion submitted successfully!");
                     e.target.reset();
+                } else {
+                    alert(data.detail || "Error posting suggestion.");
                 }
             } catch (err) {
                 alert("Error posting suggestion.");
